@@ -851,7 +851,7 @@ class QwenImageTatamiPipelineConfig(QwenImageEditPlusPipelineConfig):
     no text encoder and no CFG.
     """
 
-    # ComfyUI conditioning file holding the prompt embedding of every request.
+    # Conditioning file holding the prompt embedding of every request.
     prompt_embeds_path: str | None = None
     marigold_prediction: str = "albedo"
     output_channels: str = "rgb"

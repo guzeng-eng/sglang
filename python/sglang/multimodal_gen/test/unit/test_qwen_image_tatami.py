@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Single-step image-to-map pipeline for the Comfy Tatami Qwen-Image-Edit LoRAs.
 
-The reference is ComfyUI's image_tatami_i2mat workflow: the encoded input image
-is the sample, one Euler step in ``img_to_img_velocity`` sampling, a precomputed
-prompt embedding, and the Marigold V2 albedo post-process.
+The encoded input image is the sample, one step gives Marigold V2's
+z_I - f(z_I, t) at t = 0.5, the prompt embedding is precomputed, and the map
+post-process turns the decoded prediction into pixels.
 """
 
 from types import SimpleNamespace
@@ -50,7 +50,7 @@ def _run_schedule(sigmas: list[float], sample: torch.Tensor, velocity: torch.Ten
 
 
 def test_single_step_subtracts_the_whole_velocity():
-    # ComfyUI: denoised = x - v and x_next = x + (x - denoised) / s * (0 - s) = x - v,
+    # denoised = x - v and x_next = x + (x - denoised) / s * (0 - s) = x - v,
     # where a flow-matching Euler step from sigma 0.5 would give x - 0.5 v.
     sample, velocity = torch.randn(1, 6, 4), torch.randn(1, 6, 4)
 
@@ -60,7 +60,7 @@ def test_single_step_subtracts_the_whole_velocity():
     torch.testing.assert_close(out, sample - velocity)
 
 
-def test_multi_step_matches_the_comfyui_euler_loop():
+def test_multi_step_matches_an_euler_loop():
     sample, velocity = torch.randn(1, 6, 4), torch.randn(1, 6, 4)
     sigmas = [0.5, 0.25, 0.1, 0.0]
     expected = sample
@@ -133,14 +133,14 @@ def test_grayscale_uses_rec601_luma_weights():
     torch.testing.assert_close(gray.flatten(), torch.tensor([0.299, 0.587, 0.114]))
 
 
-def test_16_bit_pixels_are_truncated_integers():
-    # ComfyUI truncates: 0.5 * 65535 = 32767.5 saves as 32767
-    frames = torch.tensor([0.0, 0.5, 1.0, 1.5, -0.2]).reshape(1, 1, 1, 1, 5)
+def test_16_bit_pixels_are_rounded_to_the_nearest_level():
+    # 0.5 * 65535 = 32767.5 rounds half to even, 0.25 * 65535 = 16383.75 rounds up
+    frames = torch.tensor([0.0, 0.5, 0.25, 1.0, 1.5, -0.2]).reshape(1, 1, 1, 1, 6)
 
     pixels = format_map_pixels(frames, channels="rgb", bit_depth=16)
 
     assert pixels.dtype == torch.uint16
-    assert pixels.flatten().tolist() == [0, 32767, 65535, 65535, 0]
+    assert pixels.flatten().tolist() == [0, 32768, 16384, 65535, 65535, 0]
 
 
 def test_8_bit_pixels_stay_float_for_the_default_output_path():
@@ -171,7 +171,7 @@ def test_decoded_frames_leave_bf16_before_the_unit_range_shift():
     assert frames.dtype == torch.float32
 
 
-def test_prompt_embeds_come_from_the_comfyui_conditioning_tensor(tmp_path):
+def test_prompt_embeds_come_from_the_conditioning_tensor(tmp_path):
     embeds = torch.randn(1, 5, 8, dtype=torch.bfloat16)
     path = str(tmp_path / "conditioning.safetensors")
     save_file({"conditioning": embeds}, path)

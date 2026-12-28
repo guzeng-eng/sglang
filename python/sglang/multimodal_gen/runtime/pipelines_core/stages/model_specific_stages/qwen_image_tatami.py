@@ -11,13 +11,13 @@ from sglang.multimodal_gen.runtime.pipelines_core.stages.latent_preparation impo
 )
 from sglang.multimodal_gen.runtime.server_args import ServerArgs
 
-# Tensor name ComfyUI's Save Conditioning / Load Conditioning nodes use:
-# https://github.com/comfyanonymous/ComfyUI/blob/d54bc8caa78b93b53f1c04a6e807331fa6d2922d/comfy_extras/nodes_cond.py
+# Tensor name in the embedding files published with the Comfy Tatami LoRAs:
+# https://huggingface.co/Comfy-Org/Comfy-Tatami
 _CONDITIONING_KEY = "conditioning"
 
 
 def load_precomputed_prompt_embeds(path: str) -> torch.Tensor:
-    """Read the [1, seq_len, dim] prompt embedding a ComfyUI conditioning file holds."""
+    """Read the [1, seq_len, dim] prompt embedding a conditioning file holds."""
     state = load_file(path)
     if _CONDITIONING_KEY not in state:
         raise ValueError(

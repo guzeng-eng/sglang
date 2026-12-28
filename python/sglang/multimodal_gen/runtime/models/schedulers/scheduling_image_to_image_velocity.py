@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Euler scheduler for models that predict the velocity from a clean image latent.
 
-Matches ComfyUI's ``img_to_img_velocity`` sampling: the model input is the image
-latent itself (no noise is mixed in at any sigma) and the denoised estimate is
-``sample - model_output``, with no sigma factor (``IMG_TO_IMG_VELOCITY``):
-https://github.com/comfyanonymous/ComfyUI/blob/d54bc8caa78b93b53f1c04a6e807331fa6d2922d/comfy/model_sampling.py#L121
+The model input is the image latent itself (no noise is mixed in at any sigma)
+and the denoised estimate is ``sample - model_output``, with no sigma factor.
+One step from sigma 0.5 to 0 is Marigold V2's single-pass inference,
+z_d = z_I - f(z_I, t) at t = 0.5 (Eq. 2-4, https://arxiv.org/abs/2609.08084).
 """
 
 import torch
