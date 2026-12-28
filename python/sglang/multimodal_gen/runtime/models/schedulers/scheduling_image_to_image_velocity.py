@@ -4,7 +4,7 @@
 The model input is the image latent itself (no noise is mixed in at any sigma)
 and the denoised estimate is ``sample - model_output``, with no sigma factor.
 One step from sigma 0.5 to 0 is Marigold V2's single-pass inference,
-z_d = z_I - f(z_I, t) at t = 0.5 (Eq. 2-4, https://arxiv.org/abs/2609.08084).
+z_d = z_I - f(z_I, t) at t = 0.5 (Eq. 2-4, https://arxiv.org/abs/2609.08084v1).
 """
 
 import torch

@@ -131,7 +131,7 @@ class QwenImageEditPlusPipeline(QwenImageEditPipeline):
 class QwenImageTatamiPipeline(LoRAPipeline, ComposedPipelineBase):
     """Texture image to PBR map in one step, for the Comfy Tatami LoRAs.
 
-    Single-step inference follows Marigold V2 (https://arxiv.org/abs/2609.08084);
+    Single-step inference follows Marigold V2 (https://arxiv.org/abs/2609.08084v1);
     the LoRAs and embeddings are https://huggingface.co/Comfy-Org/Comfy-Tatami.
     """
 

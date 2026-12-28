@@ -13,7 +13,7 @@ Frames arrive in [0, 1] with channels on dim 1.
   rescaled to the full range, and the result is inverted so that the
   nearest point is brightest, as a top-down height map.
 
-Marigold V2: https://arxiv.org/abs/2609.08084,
+Marigold V2: https://arxiv.org/abs/2609.08084v1,
 https://github.com/huawei-bayerlab/marigold-v2/blob/9926d93b0780de5f64bee20895b25a56a98ffbf8/marigoldv2/validation/folder_steps.py
 """
 
